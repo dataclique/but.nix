@@ -456,11 +456,10 @@ with that state; it then shows as an ordinary uncommitted change.
 
 @REPO_NOTES@## Maintaining This Skill
 
-- This skill is provided by the `but.nix` flake (`github:dataclique/but.nix`)
-  and symlinked into `.claude/skills/gitbutler` (and `.cursor/skills/gitbutler`
-  when present) by the dev shell. **Do not edit it in place** -- the symlink
-  points at a read-only Nix store path. Change the skill in the `but.nix` repo
-  and bump the flake input here.
+- The Data Clique workspace links `.agents/skills/gitbutler` to the skill
+  packaged by `github:dataclique/but.nix`. **Do not edit it in place** -- the
+  symlink points at a read-only Nix store path. Change the skill in `but.nix`
+  and update the workspace flake input.
 - **Do not run `but skill install` or `but agent setup` into this repo.** They
   would clobber the managed symlink and overwrite agent steering files. Use
   `but skill install --global` if you want GitButler's stock skill in your home
