@@ -1,102 +1,34 @@
 # but.nix
 
-A shared, reusable home for the [GitButler](https://gitbutler.com) CLI (`but`)
-Nix derivation and the gitbutler agent skill. Consuming repos add this as a
-flake input to get the `but` binary on their dev shell `PATH` and the gitbutler
-skill auto-installed for their coding agents — no copies to keep in sync.
+This flake packages the [GitButler CLI](https://gitbutler.com) and its matching
+agent skill. Run `nix develop` to use `but` and `nixfmt` in this checkout.
 
-## What it provides
+## Use the packages
 
-- `packages.<system>.gitbutler-cli` — the `but` binary (unfree; allowed inside
-  this flake so consumers don't have to touch their own nixpkgs config).
-  Cross-platform (macOS aarch64/x86_64, Linux aarch64/x86_64).
-- `packages.<system>.skill` — the generic gitbutler skill as a derivation
-  (`$out/SKILL.md`).
-- `packages.<system>.pr-stack-footer` — a CLI that rebuilds the GitButler
-  stack-navigation footer on every PR in each multi-branch stack from the live
-  `but status` and splices it into the PR bodies via `gh`. GitButler drifts
-  these footers after a rebase or branch add/remove; this recomputes them.
-  Dry-run by default; `--apply` writes. Also exposed as a `checks.<system>`
-  entry, so `nix flake check` runs its nushell test suite.
-- `lib.<system>`:
-  - `gitbutler-cli` — the package.
-  - `mkNuScript { name, runtimeInputs ? [] }` — package a `scripts/<name>.nu` as
-    an executable on `PATH`, gating it with `scripts/<name>.test.nu` in
-    `checkPhase`.
-  - `pr-stack-footer` — the footer tool package (see above).
-  - `mkSkill { repoNotes ? "" }` — build the skill with a repo-specific
-    `## This Repository` section spliced in.
-  - `skill` — the generic skill (`mkSkill { }`).
-  - `installSkillScript { repoNotes ? "", editors ? [".claude" ".cursor"] }` — a
-    shell snippet that symlinks the skill into each editor's `skills/gitbutler`
-    directory.
-  - `cursor-cli-json` — a derivation containing `.cursor/cli.json` with granular
-    Cursor agent permissions for `but`.
-  - `installCursorCliScript { }` — copies that file to `.cursor/cli.json` when
-    absent, merges missing `but` permissions into an existing file, and leaves a
-    real file alone when it is already up to date.
-  - `devenvModule { repoNotes ? "", editors ? [".claude" ".cursor"] }` — a
-    [devenv](https://devenv.sh) module that adds `but` to `packages` and runs
-    the install script on `enterShell`.
-
-## Use it in a devenv dev shell
-
-Add the input:
+Add `inputs.but.url = "github:dataclique/but.nix";` to your flake. In a shell
+for `system`, use the packages directly:
 
 ```nix
-inputs.but.url = "github:dataclique/but.nix";
-inputs.but.inputs.nixpkgs.follows = "nixpkgs";
+pkgs.mkShell {
+  packages = [ but.packages.${system}.gitbutler-cli ];
+  WORKSPACE_GITBUTLER_SKILL = but.packages.${system}.skill;
+}
 ```
 
-Add the module to your `devenv.lib.mkShell` modules list, passing your repo's
-hooks/conventions as `repoNotes`:
+`packages.<system>.default` is the CLI. The skill output contains `SKILL.md` and
+`references/`. The Data Clique workspace links that directory at
+`.agents/skills/gitbutler` on shell entry. Consumers own editor configuration
+and project guidance. Use GitHub native stacks for dependent pull requests.
 
-```nix
-modules = [
-  (but.lib.${system}.devenvModule {
-    repoNotes = ''
-      ## This Repository
+`packages.<system>.cursor-cli-json` provides an optional static `cli.json` for
+Cursor. The shell does not install it or modify editor permissions.
 
-      - **Pre-commit hooks:** `but commit` runs nixfmt, rustfmt, ...
-      - **Commit messages:** conventional, lowercase — `feat:`, `fix:`, ...
-      - **Branch names:** `<type>/<kebab-description>`.
+## Update GitButler
 
-    '';
-  })
-  # ... your other modules ...
-];
-```
+Update `version`, `build` and the platform hashes in `nix/gitbutler.nix`.
+Refresh `skill/SKILL.md` and `skill/references/` from the packaged CLI using
+`but skill install --path <scratch-directory>`. Preserve the scoped publication
+exceptions in rule 1 and the Maintaining This Skill appendix.
 
-The skill symlink is generated, so gitignore it:
-
-```gitignore
-# .claude/skills is a plain directory:
-/.claude/skills/gitbutler
-
-# or, if .claude/skills and .cursor/skills are symlinks to ai/skills:
-/ai/skills/gitbutler
-```
-
-If the repo already has a `.cursor/cli.json` with extra permissions, the install
-script merges any missing entries from `but.lib.<system>.cursorPermissionAllow`
-and otherwise leaves it alone.
-
-`repoNotes` must be the full markdown block — heading included — ending in a
-blank line. Leave it out for the generic skill.
-
-## Not using devenv?
-
-Use the pieces directly: add `but.packages.<system>.gitbutler-cli` to your
-shell's packages and run `but.lib.<system>.installSkillScript { ... }` and
-`but.lib.<system>.installCursorCliScript { }` from your shell hook.
-
-## Bumping GitButler
-
-Edit `version`/`build` and the per-platform `hash`es in `nix/gitbutler.nix`,
-then bump the flake input in each consuming repo (`nix flake update but`).
-
-Refresh `skill/SKILL.md` and `skill/references/` from the packaged CLI's
-`but skill install --path <scratch-directory>` output when bumping GitButler.
-Preserve the `@REPO_NOTES@` placeholder, rule 1 under “Non-Negotiable Rules”
-(including both plain-Git exceptions), and the “Maintaining This Skill”
-appendix. The current upstream skill was generated by GitButler 0.23.5.
+Run `nix flake check` to verify the skill version and reference files. After
+publishing, update the workspace pin with `nix flake update but`.

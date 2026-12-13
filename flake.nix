@@ -34,19 +34,20 @@
           gitbutler-cli = lib.gitbutler-cli;
           skill = lib.skill;
           cursor-cli-json = lib.cursorCliJson;
-          pr-stack-footer = lib.pr-stack-footer;
         };
 
-        # `nix flake check` builds pr-stack-footer, whose checkPhase runs its
-        # nushell test suite -- gating the script like compiled code.
-        checks = {
-          pr-stack-footer = lib.pr-stack-footer;
-        };
+        checks.portable-skill = pkgs.runCommand "check-gitbutler-skill" { } ''
+          grep -Fx 'version: ${lib.gitbutler-cli.version}' ${lib.skill}/SKILL.md
+          grep -F '.agents/skills/gitbutler' ${lib.skill}/SKILL.md
+          for reference in concepts examples reference; do
+            test -s "${lib.skill}/references/$reference.md"
+          done
+          touch "$out"
+        '';
 
         devShells.default = pkgs.mkShell {
           packages = [
             lib.gitbutler-cli
-            lib.pr-stack-footer
             pkgs.nixfmt
           ];
         };
