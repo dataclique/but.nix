@@ -454,7 +454,7 @@ with that state; it then shows as an ordinary uncommitted change.
 - For workspace model: `but skill concepts`
 - For workflow examples: `but skill examples`
 
-@REPO_NOTES@## Maintaining This Skill
+## Maintaining This Skill
 
 - The Data Clique workspace links `.agents/skills/gitbutler` to the skill
   packaged by `github:dataclique/but.nix`. **Do not edit it in place** -- the
