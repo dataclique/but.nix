@@ -1,4 +1,4 @@
-# GitButler for Nix
+# but.nix
 
 This flake packages the [GitButler CLI](https://gitbutler.com) and its matching
 agent skill. Run `nix develop` to use `but` and `nixfmt` in this checkout.
