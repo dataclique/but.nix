@@ -76,26 +76,25 @@ else
       pkgs.openssl
       pkgs.zlib
       pkgs.dbus
-    ];
-    # gitbutler-tauri links GTK/WebKit for the desktop GUI, but we only run it
-    # headlessly as a CLI. Ignore exactly the GUI libraries it never loads in
-    # CLI mode (gitbutler-git-askpass needs only libc/libgcc_s, both provided).
-    autoPatchelfIgnoreMissingDeps = [
-      "libgtk-3.so.0"
-      "libgdk-3.so.0"
-      "libgdk_pixbuf-2.0.so.0"
-      "libcairo.so.2"
-      "libgobject-2.0.so.0"
-      "libglib-2.0.so.0"
-      "libgio-2.0.so.0"
-      "libsoup-3.0.so.0"
-      "libwebkit2gtk-4.1.so.0"
-      "libjavascriptcoregtk-4.1.so.0"
+      pkgs.libxcb
+      pkgs.libxkbcommon
+      pkgs.gtk3
+      pkgs.gdk-pixbuf
+      pkgs.cairo
+      pkgs.glib
+      pkgs.libsoup_3
+      pkgs.webkitgtk_4_1
     ];
     unpackPhase = "dpkg-deb -x $src .";
     installPhase = ''
       mkdir -p $out/bin
       cp usr/bin/gitbutler-tauri $out/bin/but
       cp usr/bin/gitbutler-git-askpass $out/bin/
+    '';
+    doInstallCheck = true;
+    installCheckPhase = ''
+      runHook preInstallCheck
+      "$out/bin/but" --version | grep -F '${version}'
+      runHook postInstallCheck
     '';
   }
