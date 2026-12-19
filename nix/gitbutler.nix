@@ -1,26 +1,26 @@
 { pkgs, lib }:
 
 let
-  version = "0.23.5";
-  build = "3373";
+  version = "0.23.6";
+  build = "3406";
   baseUrl = "https://releases.gitbutler.com/releases/release/${version}-${build}";
 
   sources = {
     aarch64-darwin = {
       url = "${baseUrl}/macos/aarch64/GitButler.app.tar.gz";
-      hash = "sha256-eDqR712kPij6trZyv55l0NSelnFInaqslkbFQp2RIvQ=";
+      hash = "sha256-lWkheIGJw3xIGTa//28OKjIHjWPQas7yZiKhKe13waA=";
     };
     x86_64-darwin = {
       url = "${baseUrl}/macos/x86_64/GitButler.app.tar.gz";
-      hash = "sha256-kjaQanTrwU3cChsEv4bChz6roavlt9lKXI0b6kOeleQ=";
+      hash = "sha256-HTfhESQcYkTaPEv/dR9IrTRgrY/BfWZxJGLhyqFWAng=";
     };
     x86_64-linux = {
       url = "${baseUrl}/linux/x86_64/GitButler_${version}_amd64.deb";
-      hash = "sha256-iT9RSf0bJvVPPggFjY5dEcAMoMn2MbcLk9rvFdhEEAw=";
+      hash = "sha256-VyJ7IXfjVJU50swenWFs1buBusJOkCdIpTM/Pxhs4Yg=";
     };
     aarch64-linux = {
       url = "${baseUrl}/linux/aarch64/GitButler_${version}_arm64.deb";
-      hash = "sha256-gCiwpWZSG0Ms5e15rqIHLeYEpxvG9+2VZmVUI0zrUVU=";
+      hash = "sha256-NJwDZhRSqHGDJNmPpUIDS3HyWe3JZmJsO2iEHksyYNQ=";
     };
   };
 
